@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detection History | FraudShield-AI</title>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #080f20;
+            color: #ffffff;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* Header */
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 30px;
+        }
+
+        h1 span {
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 10px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #0ea5e9;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+
+        /* Statistics Cards */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: #111c30;
+            border: 1px solid #263750;
+            padding: 25px;
+            border-radius: 13px;
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            font-size: 32px;
+            color: #38bdf8;
+        }
+
+        .card:nth-child(2) h2 {
+            color: #f87171;
+        }
+
+        .card:nth-child(3) h2 {
+            color: #4ade80;
+        }
+
+        .card:nth-child(4) h2 {
+            color: #fbbf24;
+        }
+
+        /* Analytics Charts */
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .chart-card {
+            background: #111c30;
+            border: 1px solid #263750;
+            border-radius: 13px;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            color: #38bdf8;
+            margin-bottom: 22px;
+            font-size: 17px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+        }
+
+        .daily-chart {
+            grid-column: 1 / -1;
+        }
+
+        /* Detection History */
+
+        .history-section {
+            background: #111c30;
+            border: 1px solid #263750;
+            padding: 25px;
+            border-radius: 13px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            background: #080f20;
+            border: 1px solid #334155;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            width: 250px;
+            outline: none;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th,
+        td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #263750;
+        }
+
+        th {
+            color: #38bdf8;
+            font-size: 13px;
+        }
+
+        td {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .message-cell {
+            max-width: 350px;
+            overflow-wrap: anywhere;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .spam {
+            background: #451a1a;
+            color: #f87171;
+        }
+
+        .ham {
+            background: #123b2a;
+            color: #4ade80;
+        }
+
+        .high {
+            color: #f87171;
+        }
+
+        .medium {
+            color: #fbbf24;
+        }
+
+        .low {
+            color: #4ade80;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+
+            .daily-chart {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <header>
+
+        <div>
+            <h1>FraudShield-<span>AI</span></h1>
+
+            <p class="subtitle">
+                Detection History & Security Analytics
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="back-btn">
+            ← Back to Scanner
+        </a>
+
+    </header>
+
+
+    {% if error %}
+
+        <p>{{ error }}</p>
+
+    {% else %}
+
+
+        <!-- Statistics Cards -->
+
+        <div class="stats">
+
+            <div class="card">
+                <h3>Total Scans</h3>
+                <h2>{{ total_scans }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Scams Detected</h3>
+                <h2>{{ scam_count }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Safe Messages</h3>
+                <h2>{{ safe_count }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>High Risk Alerts</h3>
+                <h2>{{ high_risk_count }}</h2>
+            </div>
+
+        </div>
+
+
+        <!-- Analytics Charts -->
+
+        <div class="charts-container">
+
+            <!-- Scam vs Safe -->
+
+            <div class="chart-card">
+
+                <h3>Scam vs Safe Messages</h3>
+
+                <div class="chart-wrapper">
+                    <canvas id="scamChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- Risk Distribution -->
+
+            <div class="chart-card">
+
+                <h3>Risk Distribution</h3>
+
+                <div class="chart-wrapper">
+                    <canvas id="riskChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- Daily Activity -->
+
+            <div class="chart-card daily-chart">
+
+                <h3>Daily Detection Activity (Last 7 Days)</h3>
+
+                <div class="chart-wrapper">
+                    <canvas id="dailyChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Detection History Table -->
+
+        <div class="history-section">
+
+            <div class="history-header">
+
+                <h2>Recent Detection Records</h2>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-box"
+                    placeholder="Search messages..."
+                >
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table id="historyTable">
+
+                    <thead>
+                        <tr>
+                            <th>Message</th>
+                            <th>Prediction</th>
+                            <th>Risk Level</th>
+                            <th>Risk Score</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                            <tr>
+
+                                <td class="message-cell">
+                                    {{ record.message }}
+                                </td>
+
+                                <td>
+
+                                    {% if record.prediction == "spam" %}
+
+                                        <span class="badge spam">
+                                            SCAM
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge ham">
+                                            SAFE
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    <span class="{{ record.risk_level|lower }}">
+                                        {{ record.risk_level }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ record.risk_score }}%
+                                </td>
+
+                                <td>
+                                    {{ record.created_at|date:"d M Y, h:i A" }}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    No detection records found yet.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- Footer -->
+
+    <footer>
+        FraudShield-AI | Intelligent Scam Detection System
+    </footer>
+
+</div>
+
+
+<!-- JavaScript -->
+
+<script>
+
+    // Search Functionality
+
+    const searchInput = document.getElementById("searchInput");
+
+    if (searchInput) {
+
+        searchInput.addEventListener("keyup", function () {
+
+            const filter = this.value.toLowerCase();
+
+            const rows = document.querySelectorAll(
+                "#historyTable tbody tr"
+            );
+
+            rows.forEach(function (row) {
+
+                row.style.display =
+                    row.innerText.toLowerCase().includes(filter)
+                    ? ""
+                    : "none";
+
+            });
+
+        });
+
+    }
+
+
+    {% if not error %}
+
+    // Data received from Django and MongoDB
+
+    const scamData = {{ scam_chart|safe }};
+    const riskData = {{ risk_chart|safe }};
+    const dailyLabels = {{ daily_labels|safe }};
+    const dailyCounts = {{ daily_counts|safe }};
+
+
+    // 1. Scam vs Safe Doughnut Chart
+
+    new Chart(document.getElementById("scamChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+                "Scams",
+                "Safe Messages"
+            ],
+
+            datasets: [{
+
+                data: scamData,
+
+                backgroundColor: [
+                    "#ef4444",
+                    "#22c55e"
+                ],
+
+                borderWidth: 0
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom",
+
+                    labels: {
+                        color: "#ffffff"
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // 2. Risk Distribution Bar Chart
+
+    new Chart(document.getElementById("riskChart"), {
+
+        type: "bar",
+
+        data: {
+
+            labels: [
+                "Low",
+                "Medium",
+                "High"
+            ],
+
+            datasets: [{
+
+                label: "Number of Messages",
+
+                data: riskData,
+
+                backgroundColor: [
+                    "#22c55e",
+                    "#f59e0b",
+                    "#ef4444"
+                ],
+
+                borderRadius: 6
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+
+                x: {
+
+                    ticks: {
+                        color: "#ffffff"
+                    },
+
+                    grid: {
+                        display: false
+                    }
+
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        color: "#ffffff",
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#263750"
+                    }
+
+                }
+
+            },
+
+            plugins: {
+
+                legend: {
+                    display: false
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // 3. Daily Detection Activity Line Chart
+
+    new Chart(document.getElementById("dailyChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: dailyLabels,
+
+            datasets: [{
+
+                label: "Messages Analysed",
+
+                data: dailyCounts,
+
+                borderColor: "#38bdf8",
+
+                backgroundColor: "rgba(56, 189, 248, 0.15)",
+
+                fill: true,
+
+                tension: 0.35,
+
+                pointRadius: 5,
+
+                pointBackgroundColor: "#38bdf8"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+
+                x: {
+
+                    ticks: {
+                        color: "#ffffff"
+                    },
+
+                    grid: {
+                        display: false
+                    }
+
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        color: "#ffffff",
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "#263750"
+                    }
+
+                }
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    labels: {
+                        color: "#ffffff"
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+    {% endif %}
+
+</script>
+
+</body>
+</html>
